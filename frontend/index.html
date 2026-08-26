@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS-AI • Enterprise Blockchain Threat Defense & Oracle Platform</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Premium Font Suite: Plus Jakarta Sans, Outfit, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Ethers.js for Web3 interaction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+</head>
+<body class="enterprise-app">
+    <!-- Ambient Background Glows -->
+    <div class="glow-orb glow-cyan"></div>
+    <div class="glow-orb glow-purple"></div>
+    <div class="glow-orb glow-emerald"></div>
+
+    <div class="app-layout">
+        <!-- =================================================================
+             1. ENTERPRISE SIDEBAR NAVIGATION
+             ================================================================= -->
+        <aside class="app-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo-hex">
+                    <span class="hex-glow"></span>
+                    <span class="brand-icon">🛡️</span>
+                </div>
+                <div class="brand-details">
+                    <span class="brand-name">AEGIS <span class="highlight-cyan">SHIELD</span></span>
+                    <span class="brand-badge-tag">ENTERPRISE v2.4</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">CORE PLATFORM</div>
+                <button class="nav-link active" onclick="switchMainTab('defense-hub')">
+                    <span class="nav-icon">🛡️</span>
+                    <span class="nav-text">Threat Defense Hub</span>
+                    <span class="nav-pill active-pill">LIVE</span>
+                </button>
+                <button class="nav-link" onclick="switchMainTab('attack-studio')">
+                    <span class="nav-icon">⚔️</span>
+                    <span class="nav-text">Attack Simulator</span>
+                </button>
+                <button class="nav-link" onclick="switchMainTab('model-benchmarks')">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Neural Model Lab</span>
+                    <span class="nav-pill paper-pill">ICCVBIC</span>
+                </button>
+                <button class="nav-link" onclick="switchMainTab('block-explorer')">
+                    <span class="nav-icon">🔍</span>
+                    <span class="nav-text">Transaction Explorer</span>
+                </button>
+
+                <div class="nav-section-title">CONFIGURATION</div>
+                <button class="nav-link" onclick="switchMainTab('oracle-settings')">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Oracle Settings</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-node-status">
+                <div class="node-status-card">
+                    <div class="node-header">
+                        <span class="pulse-dot"></span>
+                        <span class="node-title">GANACHE EVM NODE</span>
+                    </div>
+                    <div class="node-details">
+                        <span class="node-val" id="sb-chain-id">Chain ID: 5777</span>
+                        <span class="node-val" id="sb-block-height">Block Height: #28</span>
+                        <span class="node-val highlight-emerald">Status: Synced & Active</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- =================================================================
+             2. MAIN CONTENT AREA WITH TOPBAR
+             ================================================================= -->
+        <div class="app-main">
+            <!-- Global Top Navigation Bar -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <div class="breadcrumb">
+                        <span class="bc-root">Platform</span>
+                        <span class="bc-sep">/</span>
+                        <span id="current-page-title" class="bc-active">Threat Defense Hub</span>
+                    </div>
+                </div>
+
+                <!-- Center Telemetry Strip -->
+                <div class="topbar-telemetry">
+                    <div class="telem-chip">
+                        <span class="tc-dot emerald-dot"></span>
+                        <span class="tc-label">INSPECTION LATENCY:</span>
+                        <span class="tc-val highlight-cyan">&lt; 12ms</span>
+                    </div>
+                    <div class="telem-chip">
+                        <span class="tc-label">MODEL ACCURACY:</span>
+                        <span class="tc-val highlight-emerald">99.43%</span>
+                    </div>
+                    <div class="telem-chip">
+                        <span class="tc-label">SAVED ETH:</span>
+                        <span class="tc-val highlight-amber">100.00%</span>
+                    </div>
+                </div>
+
+                <!-- Right Action Bar & Web3 Wallet Chip -->
+                <div class="topbar-right">
+                    <button class="btn-rpc-switch" onclick="switchOrAddGanacheNetwork()" title="Switch or Add Ganache network in MetaMask">
+                        <span>⚙️</span>
+                        <span>Ganache RPC</span>
+                    </button>
+
+                    <button id="btn-connect-wallet" class="btn-wallet-enterprise" onclick="connectMetaMask()">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg" alt="Fox" class="fox-icon">
+                        <div class="wallet-btn-info">
+                            <span id="wallet-btn-text" class="wb-address">Connect MetaMask</span>
+                            <span id="nav-eth-balance" class="wb-balance hidden">0.00 ETH</span>
+                        </div>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Global Alert Banner -->
+            <div id="alert-box" class="alert-banner hidden">
+                <div class="alert-left">
+                    <span id="alert-icon" class="alert-symbol">⚠️</span>
+                    <div class="alert-text-group">
+                        <span id="alert-title" class="alert-heading">Shield Notification</span>
+                        <span id="alert-message" class="alert-detail">Detailed message text here.</span>
+                    </div>
+                </div>
+                <button class="alert-dismiss" onclick="closeAlert()">✕</button>
+            </div>
+
+            <!-- =============================================================
+                 TAB 1: THREAT DEFENSE HUB (DEFAULT VIEW)
+                 ============================================================= -->
+            <div id="tab-view-defense-hub" class="view-tab active">
+                <!-- Top Key Metrics Dashboard Ribbon -->
+                <div class="metrics-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">AI INTERCEPTION ENGINE</span>
+                            <span class="stat-icon-badge cyan-glow">⚡</span>
+                        </div>
+                        <div class="stat-main">
+                            <span class="stat-number">PyTorch LSTM</span>
+                            <span class="stat-trend trend-up">2-Layer + Dropout</span>
+                        </div>
+                        <div class="stat-footer">Pre-Mempool Sequence Analysis</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">THREATS INTERCEPTED</span>
+                            <span class="stat-icon-badge rose-glow">🚨</span>
+                        </div>
+                        <div class="stat-main">
+                            <span id="stat-threats-count" class="stat-number highlight-rose">0 Attacks</span>
+                            <span class="stat-trend trend-down">100% Intercepted</span>
+                        </div>
+                        <div class="stat-footer">Automated On-Chain Restriction</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">FUNDS SAFEGUARDED</span>
+                            <span class="stat-icon-badge emerald-glow">🛡️</span>
+                        </div>
+                        <div class="stat-main">
+                            <span id="stat-funds-saved" class="stat-number highlight-emerald">0.00 ETH</span>
+                            <span class="stat-trend trend-up">0 ETH Lost</span>
+                        </div>
+                        <div class="stat-footer">Smart Contract Revert Shield</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">SECURITY SMART CONTRACT</span>
+                            <span class="stat-icon-badge violet-glow">📜</span>
+                        </div>
+                        <div class="stat-main">
+                            <span id="stat-contract-address" class="stat-number mono-text">Loading...</span>
+                            <span class="stat-trend trend-neutral">Paris EVM</span>
+                        </div>
+                        <div class="stat-footer">TransactionManager.sol Active</div>
+                    </div>
+                </div>
+
+                <!-- Main Hub Workspace (3-Column Layout) -->
+                <div class="workspace-grid-3">
+                    <!-- Left Column: Web3 Wallet Armor & Identity -->
+                    <div class="grid-card-column">
+                        <!-- Digital Identity Web3 Card -->
+                        <div class="crypto-metal-card">
+                            <div class="metal-card-glow"></div>
+                            <div class="metal-card-top">
+                                <div class="metal-chip">
+                                    <div class="chip-wire"></div>
+                                    <div class="chip-wire"></div>
+                                </div>
+                                <div class="metal-eth-logo">
+                                    <span class="eth-glyph">Ξ</span>
+                                    <span>ETHEREUM</span>
+                                </div>
+                            </div>
+
+                            <div class="metal-card-mid">
+                                <span class="metal-label">PORTFOLIO BALANCE</span>
+                                <div class="metal-balance-group">
+                                    <span id="wallet-balance" class="metal-eth-val">0.0000 ETH</span>
+                                    <span id="wallet-balance-usd" class="metal-usd-val">≈ $0.00 USD</span>
+                                </div>
+                            </div>
+
+                            <div class="metal-card-bot">
+                                <div class="address-pill-btn" onclick="copyAddressToClipboard()" title="Click to Copy">
+                                    <span class="ap-label">CONNECTED WALLET</span>
+                                    <div class="ap-row">
+                                        <span id="wallet-address" class="ap-address mono">0x0000...0000</span>
+                                        <span id="copy-icon" class="ap-copy">📋</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- On-Chain Security Armor Status -->
+                        <div class="content-panel armor-panel">
+                            <div class="panel-head">
+                                <div class="head-title-group">
+                                    <span class="panel-icon">🔐</span>
+                                    <h3>On-Chain Security Status</h3>
+                                </div>
+                                <span id="account-status-badge" class="status-pill pill-active">🟢 Active</span>
+                            </div>
+
+                            <div class="panel-body">
+                                <div class="armor-status-indicator">
+                                    <div id="shield-graphic" class="shield-indicator-circle shield-active">
+                                        <span id="shield-icon" class="shield-emoji">🛡️</span>
+                                    </div>
+                                    <div class="shield-info">
+                                        <h4 id="shield-headline">Shield Online & Protecting</h4>
+                                        <p id="shield-desc">LSTM Oracle actively monitoring sequential transaction candidates.</p>
+                                    </div>
+                                </div>
+
+                                <div id="restriction-reason-box" class="threat-alert-box hidden">
+                                    <span class="threat-tag">🚨 RESTRICTION REASON:</span>
+                                    <span id="restriction-reason" class="threat-reason-text">Malicious burst pattern detected.</span>
+                                </div>
+
+                                <div class="armor-action-buttons">
+                                    <button id="btn-unblock" class="btn-primary-emerald hidden" onclick="requestUnblock()">
+                                        <span>🔓</span>
+                                        <span>Request On-Chain Unblock & Reset</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Center Column: Quick Attack Scenarios Trigger -->
+                    <div class="grid-card-column center-column">
+                        <div class="content-panel">
+                            <div class="panel-head">
+                                <div class="head-title-group">
+                                    <span class="panel-icon">⚔️</span>
+                                    <h3>Live Threat Vector Test Suite</h3>
+                                </div>
+                                <span class="badge-shield-mode">🛡️ Pre-Execution Active</span>
+                            </div>
+
+                            <div class="panel-body">
+                                <p class="panel-description">
+                                    Trigger real-world attack vectors from your connected wallet. The <strong>LSTM Neural Oracle</strong> intercepts each candidate sequence and restricts your account on Ganache before execution, ensuring <strong>0 ETH lost</strong>!
+                                </p>
+
+                                <div class="threat-scenarios-grid">
+                                    <!-- Scenario 1: Flash Loan -->
+                                    <div class="threat-scenario-card border-rose">
+                                        <div class="sc-card-top">
+                                            <div class="sc-icon-badge rose-bg">⚡</div>
+                                            <span class="sc-severity rose-badge">CRITICAL EXPLOIT</span>
+                                        </div>
+                                        <h4 class="sc-title">DeFi Flash Loan Exploit</h4>
+                                        <p class="sc-desc">Atomic high-volume smart contract exploit with sudden 450 Gwei gas fee spike.</p>
+                                        <div class="sc-tags">
+                                            <span class="sc-tag">15.0 ETH</span>
+                                            <span class="sc-tag">450 Gwei</span>
+                                            <span class="sc-tag">Contract Call</span>
+                                        </div>
+                                        <button class="btn-threat-launch btn-rose" onclick="triggerScenario('flash_loan')">
+                                            <span>🚀 Launch Flash Loan Exploit</span>
+                                            <span>→</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Scenario 2: Rapid Drain -->
+                                    <div class="threat-scenario-card border-orange">
+                                        <div class="sc-card-top">
+                                            <div class="sc-icon-badge orange-bg">🚨</div>
+                                            <span class="sc-severity orange-badge">HIGH SEVERITY</span>
+                                        </div>
+                                        <h4 class="sc-title">Compromised Key Rapid Drain</h4>
+                                        <p class="sc-desc">Rapid liquidation burst attempting to drain remaining wallet balance in seconds.</p>
+                                        <div class="sc-tags">
+                                            <span class="sc-tag">10.0 ETH</span>
+                                            <span class="sc-tag">350 Gwei</span>
+                                            <span class="sc-tag">10s Interval</span>
+                                        </div>
+                                        <button class="btn-threat-launch btn-orange" onclick="triggerScenario('rapid_drain')">
+                                            <span>🚀 Launch Key Drain Attack</span>
+                                            <span>→</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Scenario 3: MEV Sandwich Bot -->
+                                    <div class="threat-scenario-card border-violet">
+                                        <div class="sc-card-top">
+                                            <div class="sc-icon-badge violet-bg">🥪</div>
+                                            <span class="sc-severity violet-badge">MEV BOT</span>
+                                        </div>
+                                        <h4 class="sc-title">MEV Sandwich Frontrunner</h4>
+                                        <p class="sc-desc">Extreme gas priority bidding (750 Gwei) bot attempting to frontrun DEX swaps.</p>
+                                        <div class="sc-tags">
+                                            <span class="sc-tag">8.0 ETH</span>
+                                            <span class="sc-tag">750 Gwei</span>
+                                            <span class="sc-tag">Arbitrage Bot</span>
+                                        </div>
+                                        <button class="btn-threat-launch btn-violet" onclick="triggerScenario('mev_sandwich')">
+                                            <span>🚀 Launch MEV Bot Attack</span>
+                                            <span>→</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Scenario 4: Normal Safe Transfer -->
+                                    <div class="threat-scenario-card border-emerald">
+                                        <div class="sc-card-top">
+                                            <div class="sc-icon-badge emerald-bg">🟢</div>
+                                            <span class="sc-severity emerald-badge">VERIFIED SAFE</span>
+                                        </div>
+                                        <h4 class="sc-title">Normal Safe Transfer</h4>
+                                        <p class="sc-desc">Standard peer-to-peer Ether transfer with standard 25 Gwei gas and normal pacing.</p>
+                                        <div class="sc-tags">
+                                            <span class="sc-tag">0.25 ETH</span>
+                                            <span class="sc-tag">25 Gwei</span>
+                                            <span class="sc-tag">Standard EOA</span>
+                                        </div>
+                                        <button class="btn-threat-launch btn-emerald" onclick="triggerScenario('safe_transfer')">
+                                            <span>✅ Send Safe Transaction</span>
+                                            <span>→</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: AI Neural HUD & Live Defense Stream -->
+                    <div class="grid-card-column">
+                        <!-- AI Neural Risk Inspector HUD -->
+                        <div class="content-panel neural-panel">
+                            <div class="panel-head">
+                                <div class="head-title-group">
+                                    <span class="panel-icon">🧠</span>
+                                    <h3>LSTM Neural Risk HUD</h3>
+                                </div>
+                                <span class="badge-tag-purple">PyTorch LSTM</span>
+                            </div>
+
+                            <div class="panel-body">
+                                <div class="neural-circular-container">
+                                    <div class="svg-gauge-box">
+                                        <svg class="circular-svg" viewBox="0 0 160 160">
+                                            <circle class="svg-track" cx="80" cy="80" r="68" />
+                                            <circle id="risk-gauge-circle" class="svg-indicator" cx="80" cy="80" r="68" />
+                                        </svg>
+                                        <div class="gauge-center-stats">
+                                            <span id="risk-score-text" class="big-score-val">0.0%</span>
+                                            <span class="score-sub-label">LSTM RISK</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="verdict-pill-container">
+                                        <span class="verdict-title">ORACLE DECISION</span>
+                                        <span id="verdict-text" class="verdict-tag tag-safe">🟢 VERIFIED BENIGN</span>
+                                    </div>
+                                </div>
+
+                                <!-- 5-Feature Sequence Anomaly Breakdown -->
+                                <div class="features-telemetry-box">
+                                    <span class="ft-header">5-FEATURE SEQUENCE TELEMETRY</span>
+                                    
+                                    <div class="feature-bar-unit">
+                                        <div class="fb-labels">
+                                            <span class="fb-name">Time Interval Anomaly</span>
+                                            <span id="f-val-time" class="fb-value">Normal (Paced)</span>
+                                        </div>
+                                        <div class="fb-bar-track"><div id="f-bar-time" class="fb-fill fill-emerald" style="width: 10%"></div></div>
+                                    </div>
+
+                                    <div class="feature-bar-unit">
+                                        <div class="fb-labels">
+                                            <span class="fb-name">Amount Magnitude (ETH)</span>
+                                            <span id="f-val-amount" class="fb-value">Standard</span>
+                                        </div>
+                                        <div class="fb-bar-track"><div id="f-bar-amount" class="fb-fill fill-emerald" style="width: 15%"></div></div>
+                                    </div>
+
+                                    <div class="feature-bar-unit">
+                                        <div class="fb-labels">
+                                            <span class="fb-name">Gas Priority Spike (Gwei)</span>
+                                            <span id="f-val-gas" class="fb-value">25 Gwei</span>
+                                        </div>
+                                        <div class="fb-bar-track"><div id="f-bar-gas" class="fb-fill fill-emerald" style="width: 8%"></div></div>
+                                    </div>
+
+                                    <div class="feature-bar-unit">
+                                        <div class="fb-labels">
+                                            <span class="fb-name">Smart Contract Bytecode</span>
+                                            <span id="f-val-contract" class="fb-value">EOA (0.0)</span>
+                                        </div>
+                                        <div class="fb-bar-track"><div id="f-bar-contract" class="fb-fill fill-emerald" style="width: 0%"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Real-Time Security Feed -->
+                        <div class="content-panel feed-panel">
+                            <div class="panel-head">
+                                <div class="head-title-group">
+                                    <span class="panel-icon">📜</span>
+                                    <h3>Defense & Audit Stream</h3>
+                                </div>
+                                <button class="btn-clear-feed" onclick="clearEventFeed()">Clear</button>
+                            </div>
+
+                            <div class="panel-body">
+                                <div id="event-feed" class="event-feed-container">
+                                    <div class="empty-feed-placeholder">
+                                        <span class="ef-icon">🛡️</span>
+                                        <p>AI Security Oracle is online and actively monitoring transaction mempool...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================
+                 TAB 2: ATTACK SIMULATOR (CUSTOM PAYLOAD LAB)
+                 ============================================================= -->
+            <div id="tab-view-attack-studio" class="view-tab">
+                <div class="content-panel full-width-panel">
+                    <div class="panel-head">
+                        <div class="head-title-group">
+                            <span class="panel-icon">🧪</span>
+                            <h3>Custom Attack Vector & Exploit Studio</h3>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <p class="panel-description">
+                            Construct custom transaction payloads with precision sliders to test the non-linear decision boundary of the LSTM neural network.
+                        </p>
+
+                        <form id="custom-tx-form" onsubmit="handleCustomTx(event)" class="custom-studio-form">
+                            <div class="form-row-full">
+                                <label for="input-recipient" class="field-label">Target Recipient Address</label>
+                                <input type="text" id="input-recipient" class="input-cyber mono" placeholder="0x..." required>
+                            </div>
+
+                            <div class="form-row-split">
+                                <div class="form-col">
+                                    <div class="slider-info-row">
+                                        <label for="input-amount" class="field-label">Transaction Amount (ETH)</label>
+                                        <span id="display-amount" class="badge-val">1.00 ETH</span>
+                                    </div>
+                                    <input type="range" id="input-amount" class="range-cyber" min="0.01" max="100.0" step="0.01" value="1.00" oninput="document.getElementById('display-amount').innerText = parseFloat(this.value).toFixed(2) + ' ETH'">
+                                </div>
+
+                                <div class="form-col">
+                                    <div class="slider-info-row">
+                                        <label for="input-gas" class="field-label">Gas Price Priority (Gwei)</label>
+                                        <span id="display-gas" class="badge-val highlight-amber">25 Gwei</span>
+                                    </div>
+                                    <input type="range" id="input-gas" class="range-cyber" min="5" max="800" step="5" value="25" oninput="updateGasDisplay(this.value)">
+                                </div>
+                            </div>
+
+                            <div class="form-row-checkbox">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="input-contract-call">
+                                    <span class="custom-check"></span>
+                                    <div class="checkbox-label-text">
+                                        <strong>Execute via Smart Contract Bytecode</strong>
+                                        <span class="subtext">Simulates complex DeFi contract / flash loan invocation</span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="form-actions-bar">
+                                <button type="submit" class="btn-submit-payload">
+                                    <span>⚡ Submit Payload to AI Oracle & Blockchain</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================
+                 TAB 3: NEURAL MODEL BENCHMARK LAB (RESEARCH LAB)
+                 ============================================================= -->
+            <div id="tab-view-model-benchmarks" class="view-tab">
+                <div class="content-panel full-width-panel">
+                    <div class="panel-head">
+                        <div class="head-title-group">
+                            <span class="panel-icon">📊</span>
+                            <h3>Deep Learning Model Benchmark Suite (ICCVBIC 2026)</h3>
+                        </div>
+                        <span class="badge-tag-purple">PyTorch v2.13</span>
+                    </div>
+                    <div class="panel-body">
+                        <p class="panel-description">
+                            Comparative evaluation of 4 Deep Learning sequential architectures trained on 1,600 Ethereum account transaction sequences.
+                        </p>
+
+                        <div class="table-responsive">
+                            <table class="benchmark-table">
+                                <thead>
+                                    <tr>
+                                        <th>Model Architecture</th>
+                                        <th>Accuracy</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1-Score</th>
+                                        <th>Inference Latency</th>
+                                        <th>Deployment Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="highlight-row">
+                                        <td><strong>👑 Standard 2-Layer LSTM (Selected)</strong></td>
+                                        <td><span class="badge-score green-badge">99.43%</span></td>
+                                        <td>99.38%</td>
+                                        <td>99.48%</td>
+                                        <td><strong>99.43%</strong></td>
+                                        <td><span class="highlight-cyan">&lt; 12ms</span></td>
+                                        <td><span class="status-pill pill-active">🟢 Active Oracle</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Bidirectional LSTM (Bi-LSTM)</strong></td>
+                                        <td><span class="badge-score green-badge">99.12%</span></td>
+                                        <td>99.05%</td>
+                                        <td>99.20%</td>
+                                        <td>99.12%</td>
+                                        <td>&lt; 24ms</td>
+                                        <td><span class="status-pill pill-neutral">Standby</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Gated Recurrent Unit (GRU)</strong></td>
+                                        <td><span class="badge-score green-badge">98.85%</span></td>
+                                        <td>98.70%</td>
+                                        <td>99.00%</td>
+                                        <td>98.85%</td>
+                                        <td>&lt; 9ms</td>
+                                        <td><span class="status-pill pill-neutral">Standby</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>1D Convolutional Neural Net (1D-CNN)</strong></td>
+                                        <td><span class="badge-score green-badge">97.60%</span></td>
+                                        <td>97.35%</td>
+                                        <td>97.85%</td>
+                                        <td>97.60%</td>
+                                        <td>&lt; 6ms</td>
+                                        <td><span class="status-pill pill-neutral">Standby</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================
+                 TAB 4: TRANSACTION & AUDIT EXPLORER
+                 ============================================================= -->
+            <div id="tab-view-block-explorer" class="view-tab">
+                <div class="content-panel full-width-panel">
+                    <div class="panel-head">
+                        <div class="head-title-group">
+                            <span class="panel-icon">🔍</span>
+                            <h3>On-Chain Transaction & Mempool Explorer</h3>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="benchmark-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Sender</th>
+                                        <th>Recipient</th>
+                                        <th>Value (ETH)</th>
+                                        <th>Gas Price</th>
+                                        <th>AI Risk Score</th>
+                                        <th>Execution Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="explorer-tbody">
+                                    <tr>
+                                        <td colspan="7" class="text-center-muted">No external transactions logged in current session. Send a transaction to view audit trail.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================
+                 TAB 5: ORACLE SETTINGS & CONTROLS
+                 ============================================================= -->
+            <div id="tab-view-oracle-settings" class="view-tab">
+                <div class="content-panel full-width-panel">
+                    <div class="panel-head">
+                        <div class="head-title-group">
+                            <span class="panel-icon">⚙️</span>
+                            <h3>AI Oracle & Smart Contract Parameters</h3>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="settings-grid">
+                            <div class="setting-card">
+                                <h4>Risk Threshold Cutoff</h4>
+                                <p>Transactions scoring above this threshold trigger on-chain restriction.</p>
+                                <div class="setting-control">
+                                    <span class="setting-val-tag">0.50 (50% Probability)</span>
+                                </div>
+                            </div>
+                            <div class="setting-card">
+                                <h4>Automated On-Chain Restriction</h4>
+                                <p>Dispatches `restrictAddress()` transaction from Oracle Admin on detection.</p>
+                                <div class="setting-control">
+                                    <span class="status-pill pill-active">🟢 Enabled</span>
+                                </div>
+                            </div>
+                            <div class="setting-card">
+                                <h4>Sequence Window Size</h4>
+                                <p>Number of historical transactions evaluated per wallet address.</p>
+                                <div class="setting-control">
+                                    <span class="setting-val-tag">10 Transactions</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- App Footer -->
+            <footer class="app-footer">
+                <div class="footer-col-left">
+                    <span>🛡️ <strong>AEGIS-AI Blockchain Security Shield</strong> • Published Academic Research Implementation (ICCVBIC 2026)</span>
+                </div>
+                <div class="footer-col-right">
+                    <span>PyTorch 2.13.0 • Ethers.js v5.7 • Solidity 0.8.20 (Paris EVM)</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Application Core Script -->
+    <script src="app.js"></script>
+</body>
+</html>
